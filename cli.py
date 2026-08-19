@@ -62,6 +62,18 @@ def search_by_product_name():
     print(response.json())
 
 
+def import_product():
+    payload = {
+        "query": input("Product name: ").strip(),
+        "category": input("Category (optional): ").strip() or "Imported",
+        "price": float(input("Price: ").strip()),
+        "stock": int(input("Stock: ").strip()),
+    }
+    response = requests.post(f"{BASE_URL}/api/products/import", json=payload)
+    response.raise_for_status()
+    print(response.json())
+
+
 def main():
     while True:
         print("\nInventory CLI")
@@ -71,7 +83,8 @@ def main():
         print("4. Update item")
         print("5. Delete item")
         print("6. Search product")
-        print("7. Exit")
+        print("7. Import product from Open Food Facts")
+        print("8. Exit")
         choice = input("Select an option: ").strip()
 
         try:
@@ -88,6 +101,8 @@ def main():
             elif choice == "6":
                 search_by_product_name()
             elif choice == "7":
+                import_product()
+            elif choice == "8":
                 break
             else:
                 print("Invalid option")

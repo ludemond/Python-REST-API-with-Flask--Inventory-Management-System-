@@ -86,6 +86,33 @@ def test_search_product_details_uses_external_api(client):
     assert data["brands"] == "Silk"
 
 
+def test_import_product_adds_external_data_to_inventory(client):
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "status": 1,
+        "product": {
+            "code": "555555555555",
+            "product_name": "Imported Oat Milk",
+            "brands": "Test Brand",
+            "ingredients_text": "Oats, water",
+            "nutriscore_grade": "a",
+        },
+    }
+
+    with patch("inventory_app.app.requests.get", return_value=mock_response):
+        response = client.post(
+            "/api/products/import",
+            json={"query": "Imported Oat Milk", "price": 5.25, "stock": 12},
+        )
+
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data["name"] == "Imported Oat Milk"
+    assert data["brands"] == "Test Brand"
+    assert client.get("/inventory").get_json()[-1]["id"] == data["id"]
+
+
 def test_get_missing_item_returns_404(client):
     response = client.get("/inventory/9999")
 
